@@ -163,6 +163,11 @@ Result<Success> SetMmapRndBitsAction(const BuiltinArguments&) {
         return Success();
     }
 #elif defined(__arm__) || defined(__i386__)
+    // Older kernels (e.g. 3.4) do not provide this sysctl at all; nothing to tune.
+    if (access(MMAP_RND_PATH, F_OK) != 0) {
+        LOG(WARNING) << MMAP_RND_PATH << " not present; skipping mmap entropy tuning";
+        return Success();
+    }
     // check to see if we're running on 64-bit kernel
     bool h64 = !access(MMAP_RND_COMPAT_PATH, F_OK);
     // supported 32-bit architecture must have 16 bits set
